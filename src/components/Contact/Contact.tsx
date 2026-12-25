@@ -1,27 +1,45 @@
+import { useEffect, useMemo, useRef } from 'react';
 import { Row, Col, Button, Form } from 'react-bootstrap';
 import homeimg from '../../img/homeimg.png';
 import emailimg from '../../img/emailimg.png';
 import phoneimg from '../../img/phoneimg.png';
-import { Formik } from 'formik';
+import { Formik, FormikProps } from 'formik';
 import * as yup from 'yup';
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useTranslation } from 'react-i18next';
-import i18n from '../../i18n';
+import { TFunction } from 'i18next';
 import axios from "axios";
 
 
-const validationSchema = yup.object({
-  name: yup.string().required(i18n.t('Nimi on nõutav')),
-  email: yup.string().email(i18n.t('Invaliidne e-kiri')).required(i18n.t('Vajalik on e-posti aadress')),
-  languageLevel: yup.string().required(i18n.t('Nõutav keeletase')),
-  course: yup.string().required(i18n.t('Kursus on nõutav')),
-  // lessonType: yup.string().required(i18n.t('Tundide tüüp on nõutav')),
-  // courseExpectation: yup.string().required(i18n.t('Sõnum on nõutav')),
+const getValidationSchema = (t: TFunction) => yup.object({
+  name: yup.string().max(100, t('Nimi võib olla kuni 100 tähemärki')).required(t('Nimi on nõutav')),
+  email: yup.string().email(t('Invaliidne e-kiri')).max(254, t('E-posti aadress võib olla kuni 254 tähemärki')).required(t('Vajalik on e-posti aadress')),
+  languageLevel: yup.string().required(t('Nõutav keeletase')),
+  course: yup.string().required(t('Kursus on nõutav')),
+  // lessonType: yup.string().required(t('Tundide tüüp on nõutav')),
+  // courseExpectation: yup.string().required(t('Sõnum on nõutav')),
 });
+
+type ContactValues = {
+  name: string;
+  email: string;
+  course: string;
+  languageLevel: string;
+  website: string;
+};
 
 const Contact = () => {
   const { t } = useTranslation();
+  const formikRef = useRef<FormikProps<ContactValues>>(null);
+  // t changes with the selected language, so the messages do too.
+  const validationSchema = useMemo(() => getValidationSchema(t), [t]);
+
+  // Errors already on screen keep their old text until the form is validated again.
+  useEffect(() => {
+    const form = formikRef.current;
+    if (form && Object.keys(form.errors).length > 0) form.validateForm();
+  }, [validationSchema]);
 
   return (
     <div style={{ width: "100%", overflowX: "hidden", overflowY: "hidden" }}>
@@ -90,82 +108,38 @@ const Contact = () => {
               }}
             >
               <Formik
+                innerRef={formikRef}
                 initialValues={{
                   name: "",
                   email: "",
                   course: "",
                   languageLevel: "",
+                  website: "",
                   // lessonType: "",
                   // courseExpectation: "",
 
 
                 }}
-                onSubmit={async(values, { setSubmitting, resetForm }) => {
-
-                  const bodyToDoyen = {
-                    sender: {
-                      name: "KEELERÕÕMUD LANGUAGE WEBSITE",
-                      email: process.env.REACT_APP_SENDER_EMAIL
-                    },
-                    to: [
+                onSubmit={async (values, { setSubmitting, resetForm }) => {
+                  try {
+                    await axios.post(
+                      `${process.env.REACT_APP_GATEWAY_URL}/contact/keeleroomud`,
                       {
-                        email: process.env.REACT_APP_SENDER_EMAIL
-                      },
-                      {
-                        email: values.email
+                        name: values.name,
+                        email: values.email,
+                        course: values.course,
+                        languageLevel: values.languageLevel,
+                        website: values.website,
                       }
-                    ],
-                    subject: `KEELERÕÕMUD Contact Page '${values.course}'`,
-                    htmlContent: `<html><head></head><body>
-                                      <h1>A New Student Request On Our Services</h1>
-                                      <p>Name: ${values.name}</p>
-                                      <p>Email: ${values.email}</p>
-                                      <p>Course: ${values.course}</p>
-                                      <p>Language Level: ${values.languageLevel}</p>
-                                     
-                                  </body></html>`,
-                  };
-                  //  <p>Lesson Type: ${values.lessonType}</p>
-                  //                     <p>Course Expectation: ${values.courseExpectation}</p>
-
-                  try{
-                    const response = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" +
-                      process.env.REACT_APP_SERVICE_KEY, {
-                      method: "post",
-                      body: JSON.stringify({
-                        email: process.env.REACT_APP_SERVICE_EMAIL,
-                        password: process.env.REACT_APP_SERVICE_PASSWORD,
-                        returnSecureToken: true,
-                      }),
-                      headers: {
-                        "Content-Type": "application/json",
-                      },
-                    });
-
-                    const userToken = await response.json();
-                    await axios
-                    .post(String(process.env.REACT_APP_SERVICE_APP_URL), bodyToDoyen, {
-                        headers: { Authorization: `Bearer ${userToken.idToken}` },
-                      }
-                    )
-                    .then(() => {
-                      setSubmitting(false);
-                      resetForm();
-                      resetForm();
-                      toast.success('We have received your Message, We will get back to you shortly');
-                    })
-                    .catch(() => {
-                      setSubmitting(false);
-                      toast.error("Sorry we could not receive your Message. Please check your connection and try again");
-                    });
+                    );
+                    resetForm();
+                    toast.success(t('Saime teie sõnumi kätte ja võtame teiega peagi ühendust'));
                   } catch (e) {
-                    console.log("(catch) an error occurred")
-                        
+                    toast.error(t('Kahjuks ei saanud me teie sõnumit kätte, palun kontrollige internetiühendust ja proovige uuesti'));
+                  } finally {
+                    setSubmitting(false);
                   }
-                  
                 }}
-
-
                 validationSchema={validationSchema}
               >
                 {({
@@ -246,7 +220,7 @@ const Contact = () => {
                           <option value="Make enquiry">{t('Tehke päringut')}</option>
                         </Form.Control>
                         <Form.Control.Feedback type="invalid">
-                          {errors.languageLevel}
+                          {errors.course}
                         </Form.Control.Feedback>
                       </Form.Group>
 
@@ -305,6 +279,22 @@ const Contact = () => {
                           {errors.courseExpectation}
                         </Form.Control.Feedback>
                       </Form.Group> */}
+                    </div>
+                    {/* Honeypot: hidden from people, so only bots fill it in */}
+                    <div
+                      aria-hidden="true"
+                      style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", overflow: "hidden" }}
+                    >
+                      <label htmlFor="website">Website</label>
+                      <input
+                        type="text"
+                        id="website"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={values.website}
+                        onChange={handleChange}
+                      />
                     </div>
                     <Button
                       className=" col-2 send-btn submit"

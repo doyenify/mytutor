@@ -84,9 +84,13 @@
   "Võite meiega ühendust võtta": "Вы также можете связаться с нами",
   "Nimi on nõutav": "Имя обязательно",
   "Invaliidne e-kiri": "Неверный адрес электронной почты",
+  "Nimi võib olla kuni 100 tähemärki": "Имя должно содержать не более 100 символов",
+  "E-posti aadress võib olla kuni 254 tähemärki": "Адрес электронной почты должен содержать не более 254 символов",
   "Vajalik on e-posti aadress": "Электронная почта обязательна",
   "Nõutav keeletase": "Требуется уровень владения языком",
   "Kursus on nõutav": "Курс обязателен",
+  "Saime teie sõnumi kätte ja võtame teiega peagi ühendust": "Мы получили ваше сообщение и скоро свяжемся с вами",
+  "Kahjuks ei saanud me teie sõnumit kätte, palun kontrollige internetiühendust ja proovige uuesti": "К сожалению, мы не смогли получить ваше сообщение. Проверьте подключение к интернету и попробуйте ещё раз",
   "Tundide tüüp on nõutav": "Тип урока обязателен",
   "Sõnum on nõutav": "Сообщение обязательно",
 
