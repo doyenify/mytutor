@@ -133,9 +133,9 @@ const Contact = () => {
                       }
                     );
                     resetForm();
-                    toast.success('We have received your Message, We will get back to you shortly');
+                    toast.success(t('Saime teie sõnumi kätte ja võtame teiega peagi ühendust'));
                   } catch (e) {
-                    toast.error("Sorry we could not receive your Message. Please check your connection and try again");
+                    toast.error(t('Kahjuks ei saanud me teie sõnumit kätte, palun kontrollige internetiühendust ja proovige uuesti'));
                   } finally {
                     setSubmitting(false);
                   }
