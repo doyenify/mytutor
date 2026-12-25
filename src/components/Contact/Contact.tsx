@@ -95,77 +95,32 @@ const Contact = () => {
                   email: "",
                   course: "",
                   languageLevel: "",
+                  website: "",
                   // lessonType: "",
                   // courseExpectation: "",
 
 
                 }}
-                onSubmit={async(values, { setSubmitting, resetForm }) => {
-
-                  const bodyToDoyen = {
-                    sender: {
-                      name: "KEELERÕÕMUD LANGUAGE WEBSITE",
-                      email: process.env.REACT_APP_SENDER_EMAIL
-                    },
-                    to: [
+                onSubmit={async (values, { setSubmitting, resetForm }) => {
+                  try {
+                    await axios.post(
+                      `${process.env.REACT_APP_GATEWAY_URL}/contact/keeleroomud`,
                       {
-                        email: process.env.REACT_APP_SENDER_EMAIL
-                      },
-                      {
-                        email: values.email
+                        name: values.name,
+                        email: values.email,
+                        course: values.course,
+                        languageLevel: values.languageLevel,
+                        website: values.website,
                       }
-                    ],
-                    subject: `KEELERÕÕMUD Contact Page '${values.course}'`,
-                    htmlContent: `<html><head></head><body>
-                                      <h1>A New Student Request On Our Services</h1>
-                                      <p>Name: ${values.name}</p>
-                                      <p>Email: ${values.email}</p>
-                                      <p>Course: ${values.course}</p>
-                                      <p>Language Level: ${values.languageLevel}</p>
-                                     
-                                  </body></html>`,
-                  };
-                  //  <p>Lesson Type: ${values.lessonType}</p>
-                  //                     <p>Course Expectation: ${values.courseExpectation}</p>
-
-                  try{
-                    const response = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" +
-                      process.env.REACT_APP_SERVICE_KEY, {
-                      method: "post",
-                      body: JSON.stringify({
-                        email: process.env.REACT_APP_SERVICE_EMAIL,
-                        password: process.env.REACT_APP_SERVICE_PASSWORD,
-                        returnSecureToken: true,
-                      }),
-                      headers: {
-                        "Content-Type": "application/json",
-                      },
-                    });
-
-                    const userToken = await response.json();
-                    await axios
-                    .post(String(process.env.REACT_APP_SERVICE_APP_URL), bodyToDoyen, {
-                        headers: { Authorization: `Bearer ${userToken.idToken}` },
-                      }
-                    )
-                    .then(() => {
-                      setSubmitting(false);
-                      resetForm();
-                      resetForm();
-                      toast.success('We have received your Message, We will get back to you shortly');
-                    })
-                    .catch(() => {
-                      setSubmitting(false);
-                      toast.error("Sorry we could not receive your Message. Please check your connection and try again");
-                    });
+                    );
+                    resetForm();
+                    toast.success('We have received your Message, We will get back to you shortly');
                   } catch (e) {
-                    console.log("(catch) an error occurred")
-                        
+                    toast.error("Sorry we could not receive your Message. Please check your connection and try again");
+                  } finally {
+                    setSubmitting(false);
                   }
-                  
                 }}
-
-
                 validationSchema={validationSchema}
               >
                 {({
@@ -246,7 +201,7 @@ const Contact = () => {
                           <option value="Make enquiry">{t('Tehke päringut')}</option>
                         </Form.Control>
                         <Form.Control.Feedback type="invalid">
-                          {errors.languageLevel}
+                          {errors.course}
                         </Form.Control.Feedback>
                       </Form.Group>
 
@@ -305,6 +260,22 @@ const Contact = () => {
                           {errors.courseExpectation}
                         </Form.Control.Feedback>
                       </Form.Group> */}
+                    </div>
+                    {/* Honeypot: hidden from people, so only bots fill it in */}
+                    <div
+                      aria-hidden="true"
+                      style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", overflow: "hidden" }}
+                    >
+                      <label htmlFor="website">Website</label>
+                      <input
+                        type="text"
+                        id="website"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={values.website}
+                        onChange={handleChange}
+                      />
                     </div>
                     <Button
                       className=" col-2 send-btn submit"
