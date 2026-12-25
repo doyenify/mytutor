@@ -84,6 +84,8 @@
   "Võite meiega ühendust võtta": " You can as well contact us",
   "Nimi on nõutav": "Name is required",
   "Invaliidne e-kiri": "Invalid email",
+  "Nimi võib olla kuni 100 tähemärki": "Name must be 100 characters or fewer",
+  "E-posti aadress võib olla kuni 254 tähemärki": "Email must be 254 characters or fewer",
   "Vajalik on e-posti aadress": "Email is required",
   "Nõutav keeletase": "Language Level is required",
   "Kursus on nõutav": "Course is required",

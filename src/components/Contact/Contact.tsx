@@ -12,8 +12,8 @@ import axios from "axios";
 
 
 const validationSchema = yup.object({
-  name: yup.string().required(i18n.t('Nimi on nõutav')),
-  email: yup.string().email(i18n.t('Invaliidne e-kiri')).required(i18n.t('Vajalik on e-posti aadress')),
+  name: yup.string().max(100, i18n.t('Nimi võib olla kuni 100 tähemärki')).required(i18n.t('Nimi on nõutav')),
+  email: yup.string().email(i18n.t('Invaliidne e-kiri')).max(254, i18n.t('E-posti aadress võib olla kuni 254 tähemärki')).required(i18n.t('Vajalik on e-posti aadress')),
   languageLevel: yup.string().required(i18n.t('Nõutav keeletase')),
   course: yup.string().required(i18n.t('Kursus on nõutav')),
   // lessonType: yup.string().required(i18n.t('Tundide tüüp on nõutav')),
