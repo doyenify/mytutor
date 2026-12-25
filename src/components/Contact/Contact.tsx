@@ -1,27 +1,45 @@
+import { useEffect, useMemo, useRef } from 'react';
 import { Row, Col, Button, Form } from 'react-bootstrap';
 import homeimg from '../../img/homeimg.png';
 import emailimg from '../../img/emailimg.png';
 import phoneimg from '../../img/phoneimg.png';
-import { Formik } from 'formik';
+import { Formik, FormikProps } from 'formik';
 import * as yup from 'yup';
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useTranslation } from 'react-i18next';
-import i18n from '../../i18n';
+import { TFunction } from 'i18next';
 import axios from "axios";
 
 
-const validationSchema = yup.object({
-  name: yup.string().max(100, i18n.t('Nimi võib olla kuni 100 tähemärki')).required(i18n.t('Nimi on nõutav')),
-  email: yup.string().email(i18n.t('Invaliidne e-kiri')).max(254, i18n.t('E-posti aadress võib olla kuni 254 tähemärki')).required(i18n.t('Vajalik on e-posti aadress')),
-  languageLevel: yup.string().required(i18n.t('Nõutav keeletase')),
-  course: yup.string().required(i18n.t('Kursus on nõutav')),
-  // lessonType: yup.string().required(i18n.t('Tundide tüüp on nõutav')),
-  // courseExpectation: yup.string().required(i18n.t('Sõnum on nõutav')),
+const getValidationSchema = (t: TFunction) => yup.object({
+  name: yup.string().max(100, t('Nimi võib olla kuni 100 tähemärki')).required(t('Nimi on nõutav')),
+  email: yup.string().email(t('Invaliidne e-kiri')).max(254, t('E-posti aadress võib olla kuni 254 tähemärki')).required(t('Vajalik on e-posti aadress')),
+  languageLevel: yup.string().required(t('Nõutav keeletase')),
+  course: yup.string().required(t('Kursus on nõutav')),
+  // lessonType: yup.string().required(t('Tundide tüüp on nõutav')),
+  // courseExpectation: yup.string().required(t('Sõnum on nõutav')),
 });
+
+type ContactValues = {
+  name: string;
+  email: string;
+  course: string;
+  languageLevel: string;
+  website: string;
+};
 
 const Contact = () => {
   const { t } = useTranslation();
+  const formikRef = useRef<FormikProps<ContactValues>>(null);
+  // t changes with the selected language, so the messages do too.
+  const validationSchema = useMemo(() => getValidationSchema(t), [t]);
+
+  // Errors already on screen keep their old text until the form is validated again.
+  useEffect(() => {
+    const form = formikRef.current;
+    if (form && Object.keys(form.errors).length > 0) form.validateForm();
+  }, [validationSchema]);
 
   return (
     <div style={{ width: "100%", overflowX: "hidden", overflowY: "hidden" }}>
@@ -90,6 +108,7 @@ const Contact = () => {
               }}
             >
               <Formik
+                innerRef={formikRef}
                 initialValues={{
                   name: "",
                   email: "",
